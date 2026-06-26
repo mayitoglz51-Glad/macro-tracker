@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Macro Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding-bottom: 2rem;
+  }
+
+  .header {
+    background: #fff;
+    border-bottom: 1px solid #e8e8e4;
+    padding: 1rem 1.25rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: #1a1a1a;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: none;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    color: #1a1a1a;
+    border-bottom-color: #1a1a1a;
+  }
+
+  .container { padding: 1rem; max-width: 480px; margin: 0 auto; }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1rem 1.125rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .av-mario { background: #dbeafe; color: #1d4ed8; }
+  .av-wife  { background: #fce7f3; color: #9d174d; }
+
+  .profile-name { font-size: 16px; font-weight: 600; }
+  .profile-goal { font-size: 13px; color: #888; margin-top: 2px; }
+
+  .goal-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f0fdf4;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 1rem;
+    font-size: 14px;
+  }
+
+  .goal-from { color: #666; }
+  .goal-arrow { color: #aaa; font-size: 16px; }
+  .goal-to { font-weight: 600; color: #16a34a; }
+  .goal-eta { margin-left: auto; font-size: 12px; color: #aaa; }
+
+  .sec-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #aaa;
+    margin-bottom: 10px;
+  }
+
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .macro-tile {
+    background: #f8f8f6;
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+
+  .macro-tile-lbl { font-size: 10px; color: #aaa; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .macro-tile-val { font-size: 18px; font-weight: 700; }
+  .macro-tile-unit { font-size: 10px; color: #bbb; margin-top: 2px; }
+
+  .c-cal  { color: #2563eb; }
+  .c-pro  { color: #16a34a; }
+  .c-fat  { color: #d97706; }
+  .c-carb { color: #db2777; }
+
+  .meal-hint { font-size: 12px; color: #aaa; margin-bottom: 10px; }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .qtag {
+    font-size: 12px;
+    padding: 5px 11px;
+    border: 1px solid #e5e5e0;
+    border-radius: 20px;
+    background: #fafaf8;
+    color: #555;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .qtag:active { background: #f0f0ec; }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .meal-input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1.5px solid #e5e5e0;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #fafaf8;
+    color: #1a1a1a;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .meal-input:focus { border-color: #1a1a1a; }
+
+  .add-btn {
+    padding: 12px 16px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .add-btn:active { opacity: 0.85; }
+
+  .result-box {
+    background: #f8f8f6;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  .result-name { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+
+  .result-macros {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .rm-item { text-align: center; }
+  .rm-val { font-size: 17px; font-weight: 700; }
+  .rm-lbl { font-size: 11px; color: #aaa; }
+
+  .verdict {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #555;
+    border-top: 1px solid #ebebea;
+    padding-top: 10px;
+  }
+
+  .error-msg {
+    font-size: 13px;
+    color: #dc2626;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .progress-section { margin-bottom: 0; }
+
+  .prog-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .prog-lbl { font-size: 13px; color: #888; width: 62px; flex-shrink: 0; }
+
+  .prog-track {
+    flex: 1;
+    height: 7px;
+    background: #f0f0ec;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .prog-fill { height: 100%; border-radius: 4px; transition: width 0.35s ease; }
+
+  .prog-nums { font-size: 12px; color: #888; width: 80px; text-align: right; flex-shrink: 0; }
+  .prog-over { color: #dc2626 !important; font-weight: 600; }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .clear-btn {
+    font-size: 13px;
+    color: #aaa;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .log-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0ec;
+  }
+
+  .log-item:last-child { border-bottom: none; }
+  .log-item-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .log-item-meta { font-size: 12px; color: #aaa; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 0;
+    color: #ccc;
+    font-size: 14px;
+  }
+
+  .green { color: #16a34a; }
+  .red   { color: #dc2626; }
+  .amber { color: #d97706; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Macro Tracker</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchProfile('mario')">Mario</button>
+    <button class="tab-btn" onclick="switchProfile('wife')">Daisy</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Profile card -->
+  <div class="card">
+    <div class="profile-row">
+      <div class="avatar av-mario" id="p-avatar">MG</div>
+      <div>
+        <div class="profile-name" id="p-name">Mario</div>
+        <div class="profile-goal" id="p-goal">Fat loss + muscle · 213 lbs → 195 lbs</div>
+      </div>
+    </div>
+    <div class="goal-pill">
+      <span class="goal-from" id="g-from">213 lbs</span>
+      <span class="goal-arrow">→</span>
+      <span class="goal-to" id="g-to">195 lbs</span>
+      <span class="goal-eta" id="g-eta">~12–18 weeks</span>
+    </div>
+    <div class="sec-label">Daily targets</div>
+    <div class="macro-grid">
+      <div class="macro-tile"><div class="macro-tile-lbl">Calories</div><div class="macro-tile-val c-cal" id="t-cal">2,100</div><div class="macro-tile-unit">kcal</div></div>
+      <div class="macro-tile"><div class="macro-tile-lbl">Protein</div><div class="macro-tile-val c-pro" id="t-pro">200g</div><div class="macro-tile-unit">priority</div></div>
+      <div class="macro-tile"><div class="macro-tile-lbl">Fat</div><div class="macro-tile-val c-fat" id="t-fat">108g</div><div class="macro-tile-unit">fuel</div></div>
+      <div class="macro-tile"><div class="macro-tile-lbl">Carbs</div><div class="macro-tile-val c-carb" id="t-carb">40g</div><div class="macro-tile-unit">keep low</div></div>
+    </div>
+  </div>
+
+  <!-- Log meal card -->
+  <div class="card">
+    <div class="sec-label">Log a meal</div>
+    <div class="meal-hint">Be specific — "3 eggs" works better than just "eggs"</div>
+    <div class="quick-tags">
+      <span class="qtag" onclick="fill('3 scrambled eggs with 3 strips of bacon')">Eggs + bacon</span>
+      <span class="qtag" onclick="fill('6oz chicken breast with broccoli and olive oil')">Chicken + broccoli</span>
+      <span class="qtag" onclick="fill('can of tuna with mayo')">Tuna + mayo</span>
+      <span class="qtag" onclick="fill('8oz steak with asparagus and butter')">Steak + veggies</span>
+      <span class="qtag" onclick="fill('2 scoops whey protein shake with almond butter')">Protein shake</span>
+      <span class="qtag" onclick="fill('6oz salmon with spinach and olive oil')">Salmon + spinach</span>
+    </div>
+    <div class="input-row">
+      <input class="meal-input" type="text" id="meal-input" placeholder="e.g. 2 chicken thighs with broccoli" />
+      <button class="add-btn" onclick="logMeal()">Add</button>
+    </div>
+    <div id="result-area"></div>
+  </div>
+
+  <!-- Progress card -->
+  <div class="card">
+    <div class="log-header">
+      <div class="sec-label" style="margin-bottom:0;">Today's progress</div>
+      <button class="clear-btn" onclick="clearLog()">Clear log</button>
+    </div>
+    <div class="progress-section">
+      <div class="prog-row">
+        <div class="prog-lbl">Calories</div>
+        <div class="prog-track"><div class="prog-fill" id="bar-cal" style="background:#2563eb;width:0%"></div></div>
+        <div class="prog-nums" id="num-cal">0 / 2100</div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-lbl">Protein</div>
+        <div class="prog-track"><div class="prog-fill" id="bar-pro" style="background:#16a34a;width:0%"></div></div>
+        <div class="prog-nums" id="num-pro">0g / 200g</div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-lbl">Fat</div>
+        <div class="prog-track"><div class="prog-fill" id="bar-fat" style="background:#d97706;width:0%"></div></div>
+        <div class="prog-nums" id="num-fat">0g / 108g</div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-lbl">Carbs</div>
+        <div class="prog-track"><div class="prog-fill" id="bar-carb" style="background:#db2777;width:0%"></div></div>
+        <div class="prog-nums" id="num-carb">0g / 40g</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal log card -->
+  <div class="card">
+    <div class="sec-label" style="margin-bottom:10px;">Meals logged</div>
+    <div id="log-list"><div class="empty-state">No meals yet — add your first above.</div></div>
+  </div>
+
+</div>
+
+<script>
+const TODAY = new Date().toISOString().slice(0,10);
+
+function loadLog(profile) {
+  try {
+    const saved = localStorage.getItem('mt_' + profile);
+    if (!saved) return [];
+    const data = JSON.parse(saved);
+    if (data.date !== TODAY) { localStorage.removeItem('mt_' + profile); return []; }
+    return data.log || [];
+  } catch(e) { return []; }
+}
+
+function saveLog(profile, log) {
+  try { localStorage.setItem('mt_' + profile, JSON.stringify({ date: TODAY, log })); } catch(e) {}
+}
+
+const PROFILES = {
+  mario: {
+    name: 'Mario', initials: 'MG', avatarClass: 'av-mario',
+    goal: 'Fat loss + muscle · 213 lbs → 195 lbs',
+    from: '213 lbs', to: '195 lbs', eta: '~12–18 weeks',
+    targets: { cal: 2100, pro: 200, fat: 108, carb: 40 },
+    log: loadLog('mario')
+  },
+  wife: {
+    name: 'Daisy', initials: 'D', avatarClass: 'av-wife',
+    goal: 'Fat loss + tone · 130 lbs → 120 lbs',
+    from: '130 lbs', to: '120 lbs', eta: '~10–13 weeks',
+    targets: { cal: 1400, pro: 115, fat: 80, carb: 22 },
+    log: loadLog('wife')
+  }
+};
+
+const FOODS = {
+  egg:            { cal: 70,  pro: 6,   fat: 5,    carb: 0.5 },
+  bacon:          { cal: 45,  pro: 3,   fat: 3.5,  carb: 0   },
+  chicken_breast: { cal: 55,  pro: 11,  fat: 1,    carb: 0   },
+  chicken_thigh:  { cal: 65,  pro: 9,   fat: 4,    carb: 0   },
+  ground_beef:    { cal: 75,  pro: 7,   fat: 5,    carb: 0   },
+  steak:          { cal: 70,  pro: 8,   fat: 5,    carb: 0   },
+  tuna:           { cal: 30,  pro: 7,   fat: 0.5,  carb: 0   },
+  salmon:         { cal: 60,  pro: 8,   fat: 3,    carb: 0   },
+  shrimp:         { cal: 30,  pro: 6,   fat: 0.5,  carb: 0.5 },
+  pork:           { cal: 65,  pro: 8,   fat: 3.5,  carb: 0   },
+  turkey:         { cal: 50,  pro: 9,   fat: 2,    carb: 0   },
+  broccoli:       { cal: 10,  pro: 0.8, fat: 0.1,  carb: 2   },
+  spinach:        { cal: 7,   pro: 0.9, fat: 0.1,  carb: 1   },
+  lettuce:        { cal: 5,   pro: 0.4, fat: 0,    carb: 1   },
+  asparagus:      { cal: 20,  pro: 2,   fat: 0,    carb: 3.5 },
+  cauliflower:    { cal: 25,  pro: 2,   fat: 0.3,  carb: 5   },
+  zucchini:       { cal: 18,  pro: 1.4, fat: 0.3,  carb: 3.4 },
+  avocado:        { cal: 120, pro: 1.5, fat: 11,   carb: 6   },
+  cheese:         { cal: 110, pro: 7,   fat: 9,    carb: 0.5 },
+  butter:         { cal: 100, pro: 0.1, fat: 11,   carb: 0   },
+  olive_oil:      { cal: 120, pro: 0,   fat: 14,   carb: 0   },
+  mayo:           { cal: 90,  pro: 0.1, fat: 10,   carb: 0   },
+  cream:          { cal: 50,  pro: 0.4, fat: 5,    carb: 0.5 },
+  almond_butter:  { cal: 98,  pro: 3.4, fat: 9,    carb: 3   },
+  whey_protein:   { cal: 120, pro: 24,  fat: 2,    carb: 3   },
+  almonds:        { cal: 165, pro: 6,   fat: 14,   carb: 6   },
+  walnuts:        { cal: 185, pro: 4.3, fat: 18.5, carb: 3.9 },
+  coffee:         { cal: 2,   pro: 0.3, fat: 0,    carb: 0   },
+  water:          { cal: 0,   pro: 0,   fat: 0,    carb: 0   }
+};
+
+const KEYWORDS = {
+  egg:            ['eggs','egg'],
+  bacon:          ['bacon'],
+  chicken_breast: ['chicken breast','breast'],
+  chicken_thigh:  ['chicken thigh','thigh'],
+  ground_beef:    ['ground beef','beef','burger','hamburger'],
+  steak:          ['steak','ribeye','sirloin','brisket'],
+  tuna:           ['tuna'],
+  salmon:         ['salmon'],
+  shrimp:         ['shrimp'],
+  pork:           ['pork chop','pork'],
+  turkey:         ['turkey'],
+  broccoli:       ['broccoli'],
+  spinach:        ['spinach'],
+  lettuce:        ['lettuce','salad greens'],
+  asparagus:      ['asparagus'],
+  cauliflower:    ['cauliflower'],
+  zucchini:       ['zucchini'],
+  avocado:        ['avocado'],
+  cheese:         ['cheese','cheddar','queso'],
+  butter:         ['butter'],
+  olive_oil:      ['olive oil'],
+  mayo:           ['mayo','mayonnaise'],
+  cream:          ['heavy cream','cream'],
+  almond_butter:  ['almond butter'],
+  whey_protein:   ['whey','protein shake','protein powder','protein scoop'],
+  almonds:        ['almonds','almond'],
+  walnuts:        ['walnuts','walnut'],
+  coffee:         ['coffee'],
+  water:          ['water']
+};
+
+const NUM_WORDS = { one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5,couple:2,few:3 };
+
+function extractNum(text, pos) {
+  const before = text.slice(Math.max(0, pos - 20), pos).toLowerCase();
+  const m = before.match(/(\d+\.?\d*)\s*$/);
+  if (m) return parseFloat(m[1]);
+  for (const [w, n] of Object.entries(NUM_WORDS)) {
+    if (before.includes(w)) return n;
+  }
+  return 1;
+}
+
+function parseMeal(input) {
+  const text = input.toLowerCase();
+  let cal=0, pro=0, fat=0, carb=0;
+  const found = [];
+  for (const [key, kws] of Object.entries(KEYWORDS)) {
+    for (const kw of kws) {
+      const idx = text.indexOf(kw);
+      if (idx !== -1) {
+        const qty = extractNum(text, idx);
+        const f = FOODS[key];
+        cal  += f.cal  * qty;
+        pro  += f.pro  * qty;
+        fat  += f.fat  * qty;
+        carb += f.carb * qty;
+        found.push(kw);
+        break;
+      }
+    }
+  }
+  if (!found.length) return null;
+  return {
+    meal_name: input.length > 50 ? input.slice(0,50)+'…' : input,
+    calories: Math.round(cal),
+    protein:  Math.round(pro),
+    fat:      Math.round(fat),
+    carbs:    Math.round(carb)
+  };
+}
+
+function buildVerdict(meal, profile) {
+  const t = profile.targets;
+  const loggedPro  = profile.log.reduce((a,m)=>a+m.protein,0);
+  const loggedCarb = profile.log.reduce((a,m)=>a+m.carbs,0);
+  const remPro  = Math.max(0, Math.round(t.pro  - loggedPro  - meal.protein));
+  const remCarb = Math.max(0, Math.round(t.carb - loggedCarb - meal.carbs));
+  let v = '';
+  if (meal.protein >= t.pro * 0.22) v += `Good protein hit at ${meal.protein}g. `;
+  else v += `Low protein at ${meal.protein}g — add meat or a shake next meal. `;
+  if (meal.carbs <= t.carb * 0.35)  v += `Carbs are clean at ${meal.carbs}g. `;
+  else if (meal.carbs <= t.carb * 0.65) v += `Carbs at ${meal.carbs}g are okay — keep the rest of the day tight. `;
+  else v += `${meal.carbs}g carbs is a big chunk of your daily limit — balance it out. `;
+  v += `${remPro}g protein and ${remCarb}g carbs left for today.`;
+  return v;
+}
+
+let current = 'mario';
+
+function switchProfile(p) {
+  current = p;
+  const pr = PROFILES[p];
+  document.getElementById('p-avatar').textContent    = pr.initials;
+  document.getElementById('p-avatar').className      = 'avatar ' + pr.avatarClass;
+  document.getElementById('p-name').textContent      = pr.name;
+  document.getElementById('p-goal').textContent      = pr.goal;
+  document.getElementById('g-from').textContent      = pr.from;
+  document.getElementById('g-to').textContent        = pr.to;
+  document.getElementById('g-eta').textContent       = pr.eta;
+  document.getElementById('t-cal').textContent       = pr.targets.cal.toLocaleString();
+  document.getElementById('t-pro').textContent       = pr.targets.pro + 'g';
+  document.getElementById('t-fat').textContent       = pr.targets.fat + 'g';
+  document.getElementById('t-carb').textContent      = pr.targets.carb + 'g';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&p==='mario')||(i===1&&p==='wife'))
+  );
+  document.getElementById('result-area').innerHTML = '';
+  document.getElementById('meal-input').value = '';
+  renderAll();
+}
+
+function fill(text) {
+  document.getElementById('meal-input').value = text;
+  document.getElementById('meal-input').focus();
+}
+
+function logMeal() {
+  const input = document.getElementById('meal-input').value.trim();
+  if (!input) return;
+  const meal = parseMeal(input);
+  if (!meal) {
+    document.getElementById('result-area').innerHTML =
+      `<div class="error-msg">Couldn't recognize those foods. Try words like "chicken breast", "eggs", "bacon", "steak", "broccoli", "tuna". Be specific with amounts.</div>`;
+    return;
+  }
+  const profile = PROFILES[current];
+  const verdict  = buildVerdict(meal, profile);
+  profile.log.push({ ...meal });
+  saveLog(current, profile.log);
+
+  const proColor  = meal.protein >= profile.targets.pro * 0.22 ? '#16a34a' : '#dc2626';
+  const carbColor = meal.carbs <= profile.targets.carb * 0.35 ? '#16a34a'
+                  : meal.carbs <= profile.targets.carb * 0.65 ? '#d97706' : '#dc2626';
+
+  document.getElementById('result-area').innerHTML = `
+    <div class="result-box">
+      <div class="result-name">${meal.meal_name}</div>
+      <div class="result-macros">
+        <div class="rm-item"><div class="rm-val c-cal">${meal.calories}</div><div class="rm-lbl">kcal</div></div>
+        <div class="rm-item"><div class="rm-val" style="color:${proColor}">${meal.protein}g</div><div class="rm-lbl">protein</div></div>
+        <div class="rm-item"><div class="rm-val c-fat">${meal.fat}g</div><div class="rm-lbl">fat</div></div>
+        <div class="rm-item"><div class="rm-val" style="color:${carbColor}">${meal.carbs}g</div><div class="rm-lbl">carbs</div></div>
+      </div>
+      <div class="verdict">${verdict}</div>
+    </div>`;
+
+  document.getElementById('meal-input').value = '';
+  renderAll();
+}
+
+function renderAll() { renderProgress(); renderLog(); }
+
+function renderProgress() {
+  const p = PROFILES[current];
+  const T = p.log.reduce((a,m)=>({
+    cal:  a.cal  + m.calories,
+    pro:  a.pro  + m.protein,
+    fat:  a.fat  + m.fat,
+    carb: a.carb + m.carbs
+  }), { cal:0, pro:0, fat:0, carb:0 });
+
+  const fields = [
+    { key:'cal',  bar:'bar-cal',  num:'num-cal',  target:p.targets.cal,  unit:'',  label:p.targets.cal.toLocaleString() },
+    { key:'pro',  bar:'bar-pro',  num:'num-pro',  target:p.targets.pro,  unit:'g', label:p.targets.pro+'g' },
+    { key:'fat',  bar:'bar-fat',  num:'num-fat',  target:p.targets.fat,  unit:'g', label:p.targets.fat+'g' },
+    { key:'carb', bar:'bar-carb', num:'num-carb', target:p.targets.carb, unit:'g', label:p.targets.carb+'g' }
+  ];
+
+  fields.forEach(f => {
+    const val = Math.round(T[f.key]);
+    const pct = Math.min(100, Math.round(val / f.target * 100));
+    document.getElementById(f.bar).style.width = pct + '%';
+    const el = document.getElementById(f.num);
+    el.textContent = val + f.unit + ' / ' + f.label;
+    val > f.target ? el.classList.add('prog-over') : el.classList.remove('prog-over');
+  });
+}
+
+function renderLog() {
+  const p  = PROFILES[current];
+  const el = document.getElementById('log-list');
+  if (!p.log.length) {
+    el.innerHTML = '<div class="empty-state">No meals yet — add your first above.</div>';
+    return;
+  }
+  el.innerHTML = p.log.map(m => `
+    <div class="log-item">
+      <div class="log-item-name">${m.meal_name}</div>
+      <div class="log-item-meta">${m.calories} kcal &middot; ${m.protein}g protein &middot; ${m.fat}g fat &middot; ${m.carbs}g carbs</div>
+    </div>`).join('');
+}
+
+function clearLog() {
+  PROFILES[current].log = [];
+  saveLog(current, []);
+  document.getElementById('result-area').innerHTML = '';
+  renderAll();
+}
+
+document.getElementById('meal-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') logMeal();
+});
+</script>
+</body>
+</html>
